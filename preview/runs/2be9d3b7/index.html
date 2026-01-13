@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>S-Estate Preview</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+:root {
+  --bg: #0b0f1a;
+  --card: rgba(255,255,255,0.06);
+  --line: rgba(255,255,255,0.12);
+  --accent: #4fd1c5;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: #fff;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont;
+}
+
+.app {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px;
+}
+
+header { margin-bottom: 28px; }
+
+header h1 { margin: 0; font-size: 28px; }
+
+header p { opacity: 0.7; margin-top: 6px; }
+
+.main {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 24px;
+}
+
+.card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.plan {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+
+.plan.active {
+  border-color: var(--accent);
+  background: rgba(79,209,197,0.08);
+}
+
+.fake-ui {
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 16px;
+}
+
+button {
+  background: var(--accent);
+  border: none;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+  <header>
+    <h1>System Preview</h1>
+    <p>Prompt → 自動生成 → 触って確認</p>
+  </header>
+
+  <div class="card" style="margin-bottom:20px">
+    <strong>Prompt</strong>
+    <div style="margin-top:8px; opacity:.85">顧客管理を楽にするシステム</div>
+  </div>
+
+  <div class="main">
+    <div class="card">
+      <strong>Plans</strong>
+      <div id="planList"></div>
+    </div>
+
+    <div class="card">
+      <h2 id="title">プランを選択してください</h2>
+      <p id="desc" style="opacity:.8"></p>
+
+      <div class="fake-ui">
+        <strong>擬似管理画面</strong>
+        <p style="opacity:.7; font-size:13px">
+          実装前のイメージ確認用 UI
+        </p>
+        <button onclick="alert('保存しました（ダミー）')">保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const plans = [{"plan_id": "A", "label": "最小構成", "description": "もっともシンプルで、安全性を最優先した構成です。", "structure": {"title": "安全に生成されたシステムの骨格", "purpose": "このシステムは、ユーザーの目的を安全に支援するための仕組みです。", "function_categories": ["情報の入力", "情報の整理", "状態の管理", "通知・共有", "履歴の確認"], "data_flow": ["ユーザーから情報を受け取る", "情報を整理して保持する", "必要に応じて状態を更新する", "結果をユーザーに伝える"], "architecture_note": "この構造は、一般的な情報処理システムに見られる抽象的な構成を示したものであり、特定の製品やサービスの実装を示すものではありません。", "safety_line": "ここまでが、安全に自動生成できる範囲です。\n具体的な画面設計、処理手順、コード実装は、人の判断と責任のもとで行ってください。"}}, {"plan_id": "B", "label": "標準構成", "description": "実用性と安全性のバランスが取れた構成です。", "structure": {"title": "安全に生成されたシステムの骨格", "purpose": "このシステムは、ユーザーの目的を安全に支援するための仕組みです。", "function_categories": ["情報の入力", "情報の整理", "状態の管理", "通知・共有", "履歴の確認"], "data_flow": ["ユーザーから情報を受け取る", "情報を整理して保持する", "必要に応じて状態を更新する", "結果をユーザーに伝える"], "architecture_note": "この構造は、一般的な情報処理システムに見られる抽象的な構成を示したものであり、特定の製品やサービスの実装を示すものではありません。", "safety_line": "ここまでが、安全に自動生成できる範囲です。\n具体的な画面設計、処理手順、コード実装は、人の判断と責任のもとで行ってください。"}}, {"plan_id": "C", "label": "拡張構成", "description": "将来の拡張や運用を想定した構成です。", "structure": {"title": "安全に生成されたシステムの骨格", "purpose": "このシステムは、ユーザーの目的を安全に支援するための仕組みです。", "function_categories": ["情報の入力", "情報の整理", "状態の管理", "通知・共有", "履歴の確認"], "data_flow": ["ユーザーから情報を受け取る", "情報を整理して保持する", "必要に応じて状態を更新する", "結果をユーザーに伝える"], "architecture_note": "この構造は、一般的な情報処理システムに見られる抽象的な構成を示したものであり、特定の製品やサービスの実装を示すものではありません。", "safety_line": "ここまでが、安全に自動生成できる範囲です。\n具体的な画面設計、処理手順、コード実装は、人の判断と責任のもとで行ってください。"}}];
+
+const list = document.getElementById("planList");
+const title = document.getElementById("title");
+const desc = document.getElementById("desc");
+
+plans.forEach(p => {
+  const el = document.createElement("div");
+  el.className = "plan";
+  el.innerHTML =
+    "<strong>" + p.label + "</strong><br>" +
+    "<span style='opacity:.7'>" + p.description + "</span>";
+
+  el.onclick = () => {
+    document.querySelectorAll(".plan").forEach(x => x.classList.remove("active"));
+    el.classList.add("active");
+    title.textContent = p.label;
+    desc.textContent = p.description;
+  };
+
+  list.appendChild(el);
+});
+</script>
+</body>
+</html>
